@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Remover Fondo - ArmaTuPliego</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    
+    /* CAMBIO: Todo el fondo general en Azul Marino */
+    body { background-color: #0f172a; padding: 30px 20px; color: #333; min-height: 100vh; }
+    
+    /* CAMBIO: Mesa de trabajo en Blanco Impecable */
+    .container { max-width: 1000px; margin: 0 auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 25px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+    
+    /* Botón Volver estilizado para fondo marino */
+    .btn-back { display: inline-flex; align-items: center; background: #ffffff; border: 1px solid #cbd5e1; padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; color: #0f172a; text-decoration: none; margin-bottom: 20px; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+    .btn-back:hover { background: #f1f5f9; }
+
+    /* Grid de Controles superior */
+    .controls-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 15px; margin-bottom: 15px; }
+    
+    .btn-black { background: #000000; color: #ffffff; border: none; padding: 12px; font-weight: 700; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 0.5px; border-radius: 4px; cursor: pointer; text-align: center; display: flex; align-items: center; justify-content: center; width: 100%; height: 44px; }
+    .btn-black:hover { background: #222; }
+    
+    .input-group { display: flex; flex-direction: column; }
+    .input-group label { font-size: 0.68rem; font-weight: 700; color: #64748b; text-transform: uppercase; margin-bottom: 4px; }
+    .input-group input { height: 44px; border: 1px solid #cbd5e1; border-radius: 4px; padding: 0 10px; font-size: 0.9rem; color: #333; background: #ffffff; }
+
+    /* Fila Informativa y Multi-Eliminar */
+    .info-row { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 15px; align-items: center; margin-bottom: 10px; }
+    .info-text { font-size: 0.95rem; color: #0f172a; font-weight: 600; }
+    
+    .btn-outline-active { background: #ffffff; border: 2px solid #000000; color: #000000; padding: 8px 12px; border-radius: 4px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; cursor: pointer; text-align: left; display: inline-flex; align-items: center; gap: 5px; width: 100%; height: 36px; transition: background 0.2s; }
+    .btn-outline-active:hover { background: #f8f9fa; }
+    
+    /* Lista de colores seleccionados */
+    .color-tags-container { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; min-height: 24px; }
+    .color-tag { display: inline-flex; align-items: center; gap: 6px; background: #f1f5f9; border: 1px solid #cbd5e1; padding: 4px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 600; color: #334155; }
+    .color-tag span { width: 12px; height: 12px; border-radius: 2px; border: 1px solid #94a3b8; }
+    .color-tag button { background: transparent; border: none; color: #ef4444; font-weight: bold; cursor: pointer; font-size: 0.85rem; }
+
+    /* Control de Tolerancia */
+    .tolerance-container { margin-bottom: 25px; }
+    .tolerance-label { font-size: 0.75rem; font-weight: 700; color: #0f172a; text-transform: uppercase; margin-bottom: 8px; display: block; }
+    .slider-wrapper { position: relative; width: 100%; display: flex; align-items: center; }
+    .slider { -webkit-appearance: none; width: 100%; height: 6px; background: #e2e8f0; border-radius: 3px; outline: none; }
+    .slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 16px; height: 16px; border-radius: 50%; background: #3b82f6; cursor: pointer; border: 2px solid #ffffff; box-shadow: 0 1px 3px rgba(0,0,0,0.3); }
+    .slider-fill { position: absolute; left: 0; top: 0; height: 6px; background: #3b82f6; border-radius: 3px; pointer-events: none; }
+
+    /* Grid de Acciones de abajo */
+    .actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 25px; }
+    .btn-white { background: #ffffff; border: 2px solid #000000; color: #000000; padding: 10px; font-weight: 700; text-transform: uppercase; font-size: 0.85rem; border-radius: 4px; cursor: pointer; text-align: center; height: 44px; display: flex; align-items: center; justify-content: center; gap: 5px; }
+    .btn-white:hover { background: #f8f9fa; }
+
+    /* Panel de Vista Previa */
+    .preview-panel { border: 1px solid #e2e8f0; background: #f8fafc; border-radius: 6px; padding: 15px; }
+    .preview-title { font-size: 0.72rem; font-weight: 700; color: #64748b; text-transform: uppercase; margin-bottom: 10px; }
+    
+    .canvas-container { 
+      width: 100%; 
+      min-height: 430px; 
+      border: 1px solid #cbd5e1; 
+      border-radius: 4px; 
+      display: flex; 
+      justify-content: center; 
+      align-items: center; 
+      position: relative;
+      background-image: linear-gradient(45deg, #cbd5e1 25%, transparent 25%), linear-gradient(-45deg, #cbd5e1 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #cbd5e1 75%), linear-gradient(-45deg, transparent 75%, #cbd5e1 75%);
+      background-size: 16px 16px; 
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
+      overflow: auto;
+    }
+    canvas { max-width: 100%; max-height: 550px; cursor: crosshair; display: block; transition: transform 0.2s ease, max-width 0.2s ease, max-height 0.2s ease; }
+    
+    .footer-status { font-size: 0.75rem; color: #64748b; margin-top: 15px; padding-left: 5px; }
+    #fileInput { display: none; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <a href="index.html" class="btn-back">← Volver a ArmaTuPliego</a>
+
+    <div class="controls-grid">
+      <button class="btn-black" onclick="document.getElementById('fileInput').click()">Subir Imagen</button>
+      <input type="file" id="fileInput" accept="image/*">
+      
+      <div class="input-group">
+        <label>Ancho (CM)</label>
+        <input type="number" id="widthCm" value="28.00" step="0.1">
+      </div>
+      <div class="input-group">
+        <label>Alto (CM)</label>
+        <input type="number" id="heightCm" value="28.00" step="0.1">
+      </div>
+    </div>
+
+    <div class="info-row">
+      <div class="info-text">Haz clic en la vista previa para elegir el color de fondo</div>
+      <div class="input-group">
+        <label>Color Elegido</label>
+        <div id="colorSample" style="height: 44px; border: 1px solid #ccc; border-radius: 4px; background: #ffffff;"></div>
+      </div>
+      <div class="input-group">
+        <label>Hex (Editable)</label>
+        <input type="text" id="hexInput" value="#ffffff">
+      </div>
+    </div>
+    
+    <div style="margin-top: -5px; margin-bottom: 5px; width: 250px;">
+      <button class="btn-outline-active" id="btnModoMultiple">🖌️ Eliminar Múltiple (Activo)</button>
+    </div>
+
+    <div class="color-tags-container" id="colorTagsContainer"></div>
+
+    <div class="tolerance-container">
+      <span class="tolerance-label">Tolerancia: <span id="toleranceVal">100</span></span>
+      <div class="slider-wrapper">
+        <input type="range" min="1" max="200" value="100" class="slider" id="toleranceSlider">
+        <div class="slider-fill" id="sliderFill" style="width: 50%;"></div>
+      </div>
+    </div>
+
+    <div class="actions-grid">
+      <button class="btn-black" id="btnAplicar">Aplicar</button>
+      <button class="btn-white" id="btnEncajar">⤢ Encajar</button>
+      <button class="btn-white" id="btnEditar">Editar</button>
+      <button class="btn-black" id="btnDescargar">Descargar PNG @300 DPI</button>
+    </div>
+
+    <div class="preview-panel">
+      <div class="preview-title">Vista Previa</div>
+      <div class="canvas-container" id="canvasContainer">
+        <canvas id="mainCanvas"></canvas>
+      </div>
+      <div class="footer-status" id="statusMessage">Configuración cargada. Sube una imagen para comenzar.</div>
+    </div>
+  </div>
+
+  <script>
+    const fileInput = document.getElementById('fileInput');
+    const canvas = document.getElementById('mainCanvas');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    
+    const toleranceSlider = document.getElementById('toleranceSlider');
+    const toleranceVal = document.getElementById('toleranceVal');
+    const sliderFill = document.getElementById('sliderFill');
+    
+    const widthCmInput = document.getElementById('widthCm');
+    const heightCmInput = document.getElementById('heightCm');
+    const colorSample = document.getElementById('colorSample');
+    const hexInput = document.getElementById('hexInput');
+    const statusMessage = document.getElementById('statusMessage');
+    const colorTagsContainer = document.getElementById('colorTagsContainer');
+    
+    const btnAplicar = document.getElementById('btnAplicar');
+    const btnEncajar = document.getElementById('btnEncajar');
+    const btnEditar = document.getElementById('btnEditar');
+    const btnDescargar = document.getElementById('btnDescargar');
+
+    let originalImgData = null; 
+    let selectedColorsList = []; 
+    let loadedImage = null;
+    let aspectR = 1; 
+    let isEncajado = true;
+
+    const PIXELS_PER_CM = 118.11;
+
+    toleranceSlider.addEventListener('input', (e) => {
+      const val = e.target.value;
+      toleranceVal.innerText = val;
+      const percent = ((val - toleranceSlider.min) / (toleranceSlider.max - toleranceSlider.min)) * 100;
+      sliderFill.style.width = percent + '%';
+    });
+
+    widthCmInput.addEventListener('input', () => {
+      if (!loadedImage) return;
+      const newWidthCm = parseFloat(widthCmInput.value) || 0;
+      const newHeightCm = newWidthCm / aspectR;
+      heightCmInput.value = newHeightCm.toFixed(2);
+      resizeCanvasDimensions(newWidthCm, newHeightCm);
+    });
+
+    heightCmInput.addEventListener('input', () => {
+      if (!loadedImage) return;
+      const newHeightCm = parseFloat(heightCmInput.value) || 0;
+      const newWidthCm = newHeightCm * aspectR;
+      widthCmInput.value = newWidthCm.toFixed(2);
+      resizeCanvasDimensions(newWidthCm, newHeightCm);
+    });
+
+    function resizeCanvasDimensions(wCm, hCm) {
+      if (!loadedImage) return;
+      const targetWidthPx = Math.round(wCm * PIXELS_PER_CM);
+      const targetHeightPx = Math.round(hCm * PIXELS_PER_CM);
+      
+      canvas.width = targetWidthPx;
+      canvas.height = targetHeightPx;
+      
+      ctx.drawImage(loadedImage, 0, 0, targetWidthPx, targetHeightPx);
+      originalImgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    }
+
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files.length === 0) return;
+      const file = e.target.files[0];
+      const reader = new FileReader();
+      
+      reader.onload = (event) => {
+        loadedImage = new Image();
+        loadedImage.onload = () => {
+          aspectR = loadedImage.width / loadedImage.height;
+          
+          const currentWidthCm = parseFloat(widthCmInput.value);
+          const calculatedHeightCm = currentWidthCm / aspectR;
+          heightCmInput.value = calculatedHeightCm.toFixed(2);
+
+          resizeCanvasDimensions(currentWidthCm, calculatedHeightCm);
+          
+          selectedColorsList = []; 
+          renderColorTags();
+          encajarImagen();
+          statusMessage.innerText = `Imagen "${file.name}" cargada correctamente a escala.`;
+        };
+        loadedImage.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    canvas.addEventListener('click', (e) => {
+      if (!originalImgData) return;
+      
+      const rect = canvas.getBoundingClientRect();
+      const x = Math.floor((e.clientX - rect.left) * (canvas.width / rect.width));
+      const y = Math.floor((e.clientY - rect.top) * (canvas.height / rect.height));
+      
+      const pixelIndex = (y * canvas.width + x) * 4;
+      const r = originalImgData.data[pixelIndex];
+      const g = originalImgData.data[pixelIndex + 1];
+      const b = originalImgData.data[pixelIndex + 2];
+      
+      const hex = "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+      hexInput.value = hex;
+      colorSample.style.backgroundColor = hex;
+
+      const yaExiste = selectedColorsList.some(c => c.hex === hex);
+      if (!yaExiste) {
+        selectedColorsList.push({ r, g, b, hex });
+        renderColorTags();
+      }
+    });
+
+    function renderColorTags() {
+      colorTagsContainer.innerHTML = '';
+      selectedColorsList.forEach((color, index) => {
+        const tag = document.createElement('div');
+        tag.className = 'color-tag';
+        tag.innerHTML = `
+          <span style="background-color: ${color.hex}"></span>
+          ${color.hex}
+          <button onclick="removeColorTag(${index})">×</button>
+        `;
+        colorTagsContainer.appendChild(tag);
+      });
+    }
+
+    window.removeColorTag = function(index) {
+      selectedColorsList.splice(index, 1);
+      renderColorTags();
+    };
+
+    btnAplicar.addEventListener('click', () => {
+      if (!originalImgData) return alert("Sube una imagen primero.");
+      if (selectedColorsList.length === 0) return alert("Selecciona colores de fondo en la imagen.");
+      
+      const newImgData = ctx.createImageData(originalImgData.width, originalImgData.height);
+      const data = originalImgData.data;
+      const targetData = newImgData.data;
+      const tolerance = parseInt(toleranceSlider.value);
+
+      for (let i = 0; i < data.length; i += 4) {
+        const r = data[i]; const g = data[i+1]; const b = data[i+2]; const a = data[i+3];
+        let debeSerTransparente = false;
+
+        for (let targetColor of selectedColorsList) {
+          const distance = Math.sqrt(
+            Math.pow(r - targetColor.r, 2) + Math.pow(g - targetColor.g, 2) + Math.pow(b - targetColor.b, 2)
+          );
+          if (distance <= tolerance) { debeSerTransparente = true; break; }
+        }
+
+        if (debeSerTransparente) {
+          targetData[i] = 0; targetData[i+1] = 0; targetData[i+2] = 0; targetData[i+3] = 0;
+        } else {
+          targetData[i] = r; targetData[i+1] = g; targetData[i+2] = b; targetData[i+3] = a;
+        }
+      }
+      ctx.putImageData(newImgData, 0, 0);
+      statusMessage.innerText = "Fondo removido con éxito.";
+    });
+
+    function encajarImagen() {
+      if (!loadedImage) return;
+      if (isEncajado) {
+        canvas.style.maxWidth = "100%";
+        canvas.style.maxHeight = "550px";
+      } else {
+        canvas.style.maxWidth = "none";
+        canvas.style.maxHeight = "none";
+      }
+      isEncajado = !isEncajado;
+    }
+    btnEncajar.addEventListener('click', encajarImagen);
+
+    btnEditar.addEventListener('click', () => {
+      if (!loadedImage) return;
+      const currentWidthCm = parseFloat(widthCmInput.value);
+      const currentHeightCm = parseFloat(heightCmInput.value);
+      resizeCanvasDimensions(currentWidthCm, currentHeightCm);
+      selectedColorsList = [];
+      renderColorTags();
+      statusMessage.innerText = "Diseño restaurado al estado original.";
+    });
+
+    btnDescargar.addEventListener('click', () => {
+      if (!originalImgData) return alert("Sube e ingresa un archivo.");
+      const link = document.createElement('a');
+      link.download = `pliego_dtf_${widthCmInput.value}x${heightCmInput.value}cm.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    });
+  </script>
+
+</body>
+</html>

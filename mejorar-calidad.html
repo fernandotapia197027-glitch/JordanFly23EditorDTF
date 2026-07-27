@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mejorar Calidad Real - BusquedaPorImagenDTF</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background-color: #1b365d; /* Fondo Azul Marino */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* La Mesa Blanca */
+        .workspace-container {
+            background-color: #ffffff; 
+            width: 100%;
+            max-width: 900px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            padding: 25px;
+        }
+
+        /* Botón Volver - Estilo */
+        .btn-back {
+            display: inline-block;
+            background-color: #ffffff;
+            color: #333;
+            text-decoration: none;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            border: 1px solid #ccc;
+            margin-bottom: 20px;
+            cursor: pointer;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            outline: none;
+        }
+
+        .btn-back:hover {
+            background-color: #f5f5f5;
+        }
+
+        /* Barra de herramientas */
+        .tabs-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            padding: 14px;
+            font-size: 14px;
+            font-weight: bold;
+            text-transform: uppercase;
+            border: 2px solid #333;
+            background-color: #ffffff;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .tab-btn:hover {
+            background-color: #f0f0f0;
+        }
+
+        /* Botón Mejorar Calidad en Negrito / Gris Oscuro */
+        .tab-btn.active {
+            background-color: #777777;
+            color: #ffffff;
+            border-color: #777777;
+        }
+        
+        .tab-btn.active:hover {
+            background-color: #555555;
+        }
+
+        .tab-btn:disabled {
+            background-color: #eaeaea;
+            color: #aaa;
+            border-color: #ccc;
+            cursor: not-allowed;
+        }
+
+        .config-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 25px;
+            gap: 20px;
+        }
+
+        .info-text {
+            font-size: 12px;
+            color: #555;
+            line-height: 1.5;
+        }
+
+        .info-text h4 {
+            font-size: 14px;
+            color: #000;
+            margin-bottom: 5px;
+        }
+
+        .select-gama {
+            width: 220px;
+            padding: 10px;
+            font-size: 13px;
+            font-weight: bold;
+            text-transform: uppercase;
+            border: 2px solid #000;
+            background-color: #fff;
+            cursor: pointer;
+        }
+
+        /* Vistas Antes / Después */
+        .preview-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .preview-box {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .preview-label {
+            font-size: 13px;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .image-canvas-wrapper {
+            width: 100%;
+            height: 350px;
+            border: 1px solid #ddd;
+            background-color: #fcfcfc;
+            border-radius: 4px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .image-canvas-wrapper img, .image-canvas-wrapper canvas {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .placeholder-text {
+            color: #aaa;
+            font-size: 13px;
+            text-align: center;
+            padding: 10px;
+        }
+
+        #file-input {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="workspace-container">
+        
+        <!-- MODIFICADO: Ahora es un botón que usa JavaScript para volver SÍ o SÍ -->
+        <button id="btn-volver-principal" class="btn-back">← Volver a ArmatuPliego</button>
+
+        <input type="file" id="file-input" accept="image/*">
+
+        <div class="tabs-container">
+            <button class="tab-btn" id="btn-subir" type="button">Sube tu imagen</button>
+            <button class="tab-btn active" id="btn-mejorar" type="button">Mejorar Calidad</button>
+            <button class="tab-btn" id="btn-descargar" type="button" disabled>Descargar PNG</button>
+        </div>
+
+        <div class="config-section">
+            <div class="info-text">
+                <h4>Modo de procesamiento</h4>
+                <p>¿Va lento? Cambia el modo de procesamiento según tu equipo:</p>
+                <p>1. Gama baja (Celulares y computadoras básicas)</p>
+                <p>2. Gama alta (PC potentes).</p>
+            </div>
+            
+            <select class="select-gama" id="selector-gama">
+                <option value="baja">Gama Baja</option>
+                <option value="alta">Gama Alta</option>
+            </select>
+        </div>
+
+        <div class="preview-container">
+            <div class="preview-box">
+                <span class="preview-label">Antes</span>
+                <div class="image-canvas-wrapper" id="wrapper-antes">
+                    <span class="placeholder-text" id="text-antes">Haz clic en "Sube tu imagen" para empezar</span>
+                </div>
+            </div>
+            
+            <div class="preview-box">
+                <span class="preview-label">Después</span>
+                <div class="image-canvas-wrapper" id="wrapper-despues">
+                    <span class="placeholder-text" id="text-despues">Aquí aparecerá el resultado optimizado</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const btnVolver = document.getElementById('btn-volver-principal');
+        const btnSubir = document.getElementById('btn-subir');
+        const btnMejorar = document.getElementById('btn-mejorar');
+        const btnDescargar = document.getElementById('btn-descargar');
+        const fileInput = document.getElementById('file-input');
+        const selectorGama = document.getElementById('selector-gama');
+
+        const wrapperAntes = document.getElementById('wrapper-antes');
+        const wrapperDespues = document.getElementById('wrapper-despues');
+        const textAntes = document.getElementById('text-antes');
+        const textDespues = document.getElementById('text-despues');
+
+        let imagenOriginal = null;
+        let canvasResultado = null;
+
+        // --- LÓGICA DE NAVEGACIÓN (NUEVA) ---
+        
+        btnVolver.addEventListener('click', function() {
+            // Obtenemos la ruta actual
+            let currentPath = window.location.pathname;
+            
+            // Extraemos la carpeta actual eliminando el nombre del archivo actual
+            let directory = currentPath.substring(0, currentPath.lastIndexOf('/'));
+            
+            // Construimos la ruta a index.html en la misma carpeta
+            // window.location.origin maneja protocolos http/https
+            // Si es file://, directory contendrá la ruta al archivo
+            
+            if (window.location.protocol === 'file:') {
+                // Parche para apertura directa de archivo local
+                window.location.href = directory + '/index.html';
+            } else {
+                // Comportamiento normal en servidor
+                window.location.href = '/index.html';
+            }
+        });
+
+
+        // --- LÓGICA DE PROCESAMIENTO DE IMAGEN ---
+
+        // 1. SUBIR IMAGEN 
+        btnSubir.addEventListener('click', () => fileInput.click());
+
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    imagenOriginal = new Image();
+                    imagenOriginal.onload = function() {
+                        wrapperAntes.innerHTML = '';
+                        wrapperAntes.appendChild(imagenOriginal);
+                        
+                        wrapperDespues.innerHTML = '';
+                        wrapperDespues.appendChild(textDespues);
+                        textDespues.innerText = "Imagen cargada lista para procesar.";
+                        btnDescargar.disabled = true;
+                    }
+                    imagenOriginal.src = event.target.result;
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // 2. ALGORITMO REAL DE MEJORA DE CALIDAD (Sharpen Kernel)
+        btnMejorar.addEventListener('click', () => {
+            if (!imagenOriginal) {
+                alert("Por favor, selecciona una imagen primero.");
+                return;
+            }
+
+            textDespues.innerText = "Reconstruyendo píxeles...";
+
+            canvasResultado = document.createElement('canvas');
+            const ctx = canvasResultado.getContext('2d');
+            
+            canvasResultado.width = imagenOriginal.naturalWidth;
+            canvasResultado.height = imagenOriginal.naturalHeight;
+            ctx.drawImage(imagenOriginal, 0, 0);
+
+            const imgData = ctx.getImageData(0, 0, canvasResultado.width, canvasResultado.height);
+            const data = imgData.data;
+            const w = imgData.width;
+            const h = imgData.height;
+
+            const output = ctx.createImageData(w, h);
+            const outputData = output.data;
+
+            const p = selectorGama.value === 'alta' ? 1.5 : 1.0;
+            const kernel = [
+                 0, -p,  0,
+                -p, 4*p+1, -p,
+                 0, -p,  0
+            ];
+
+            for (let y = 1; y < h - 1; y++) {
+                for (let x = 1; x < w - 1; x++) {
+                    for (let c = 0; c < 3; c++) { 
+                        let r = 0;
+                        for (let ky = -1; ky <= 1; ky++) {
+                            for (let kx = -1; kx <= 1; kx++) {
+                                const pixelIdx = ((y + ky) * w + (x + kx)) * 4 + c;
+                                const kernelValue = kernel[(ky + 1) * 3 + (kx + 1)];
+                                r += data[pixelIdx] * kernelValue;
+                            }
+                        }
+                        const outIdx = (y * w + x) * 4 + c;
+                        outputData[outIdx] = Math.min(255, Math.max(0, r));
+                    }
+                    outputData[(y * w + x) * 4 + 3] = data[(y * w + x) * 4 + 3];
+                }
+            }
+
+            ctx.putImageData(output, 0, 0);
+
+            wrapperDespues.innerHTML = '';
+            wrapperDespues.appendChild(canvasResultado);
+            btnDescargar.disabled = false;
+        });
+
+        // 3. DESCARGAR PNG REAL
+        btnDescargar.addEventListener('click', () => {
+            if (!canvasResultado) return;
+            const link = document.createElement('a');
+            link.download = 'dtf_calidad_mejorada.png';
+            link.href = canvasResultado.toDataURL('image/png');
+            link.click();
+        });
+    </script>
+
+</body>
+</html>

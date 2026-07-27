@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ArmaTuPliego - Semitono Dithering Pro</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" />
+  <!-- Vinculamos nuestro archivo de estilos externo -->
+  <link rel="stylesheet" href="css/estilos.css" />
+</head>
+<body>
+  <div class="container" id="app">
+    <a class="premium-back-link" href="index.html">&larr; Volver a ArmaTuPliego</a>
+
+    <section class="top-controls">
+      <div class="controls-row">
+        <div>
+          <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp" hidden />
+          <button id="btnUpload" class="btn btn-primary" type="button">Subir imagen</button>
+        </div>
+
+        <div class="dimensions-pair">
+          <div class="control-field">
+            <label for="wcm">Ancho (cm)</label>
+            <input id="wcm" type="number" value="30"/>
+          </div>
+          <div class="control-field">
+            <label for="hcm">Alto (cm)</label>
+            <input id="hcm" type="number" value="40"/>
+          </div>
+        </div>
+      </div>
+
+      <div class="title-color-row">
+        <h2 class="section-title">Haz clic en la imagen para capturar el color a eliminar</h2>
+        <div class="color-pair">
+          <div class="mini-color-field">
+            <div id="pickSwatch" class="mini-swatch"></div>
+          </div>
+          <div class="mini-color-field">
+            <input id="pickHex" type="text" value="#000000" style="width: 90px;" />
+          </div>
+        </div>
+      </div>
+
+      <div class="control-field">
+        <label class="tolerance-label">Tolerancia de Color (Eliminación): <span id="tolValue">35</span></label>
+        <input id="tolRange" type="range" min="0" max="255" value="35" />
+      </div>
+
+      <div class="control-field">
+        <label class="tolerance-label">Intensidad / Multiplicador del Umbral: <span id="cleanupValue">0.35</span></label>
+        <input id="cleanupRange" type="range" min="0.10" max="1.00" step="0.05" value="0.35" />
+      </div>
+
+      <div class="controls-row">
+        <button id="btnPreview" class="btn btn-primary" type="button" disabled>Aplicar Semitono Correcto</button>
+        <button id="btnRestore" class="btn btn-ghost" type="button" disabled>Restablecer</button>
+        <button id="btnDownload" class="btn btn-ghost" type="button" disabled>Descargar PNG</button>
+      </div>
+    </section>
+
+    <section class="viewer">
+      <div class="canvas-grid">
+        <figure class="figure">
+          <div class="canvas-shell">
+            <div id="canvasStage" class="canvas-stage">
+              <canvas id="source" width="600" height="400"></canvas>
+            </div>
+          </div>
+        </figure>
+      </div>
+      <p id="status" class="status">Listo. Sube una imagen para comenzar.</p>
+    </section>
+  </div>
+
+  <!-- Vinculamos nuestra lógica de programación externa -->
+  <script src="js/main.js"></script>
+</body>
+</html>
